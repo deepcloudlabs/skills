@@ -165,7 +165,7 @@ jobs:
 
 | Notation | How to render |
 |---|---|
-| Structurizr DSL | `docker run -it --rm -p 8080:8080 -v "$PWD/docs/architecture:/usr/local/structurizr" structurizr/lite`, then open <http://localhost:8080>. Alternatively, use `structurizr-cli export -workspace workspace.dsl -format mermaid` (or `plantuml/c4plantuml`). |
+| Structurizr DSL | Run `docker run -it --rm -p 8080:8080 -v "$PWD/docs/architecture:/usr/local/structurizr" structurizr/structurizr local`, then open <http://localhost:8080>. To validate or export without the UI: `docker run --rm -v "$PWD/docs/architecture:/w" structurizr/structurizr validate -w /w/workspace.dsl`, or `... export -w /w/workspace.dsl -f plantuml/c4plantuml -o /w/export` (also `-f mermaid`). The older `structurizr/cli` and `structurizr/lite` images are deprecated. |
 | Mermaid C4 | Renders natively in GitHub, GitLab, Azure DevOps, Notion and Obsidian. Locally, use `npx -p @mermaid-js/mermaid-cli mmdc -i diagram.mmd -o diagram.svg`. |
 | C4-PlantUML | `docker run --rm -v "$PWD:/data" plantuml/plantuml -tsvg /data/docs/architecture/*.puml`, or a PlantUML IDE plugin. |
 
