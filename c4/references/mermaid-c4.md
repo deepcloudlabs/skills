@@ -73,8 +73,9 @@ UpdateRelStyle(from, to, $textColor="grey", $lineColor="grey", $offsetX="-40", $
 UpdateElementStyle(alias, $bgColor="grey", $fontColor="white", $borderColor="grey")
 ```
 
-- Elements are placed left-to-right, then wrapped by `$c4ShapeInRow` (default 4). **Statement order is your layout tool** — declare elements in the order you want them read.
-- Use `UpdateRelStyle` offsets to move overlapping labels.
+- Elements are placed left-to-right in declaration order and wrapped into rows. **Statement order is your main layout tool** — declare elements in the order you want them read. Top-level elements (people, external systems) are drawn above boundaries.
+- `UpdateLayoutConfig` is not honoured by every renderer: with mermaid-cli 12 the rows stayed at two shapes wide whatever `$c4ShapeInRow` said. Check the result in the target platform instead of relying on it.
+- Relationship labels often overlap lines and boxes. Keep labels short, use `UpdateRelStyle` offsets to move the worst ones, and if the diagram is still unreadable, switch to Structurizr DSL or C4-PlantUML.
 - Mermaid shows no automatic legend: add a short key under the diagram in Markdown (see `assets/architecture-doc-template.md`).
 
 ## 6. Full examples
@@ -115,6 +116,9 @@ C4Container
 
   Person(customer, "Customer", "Buys products online.")
 
+  System_Ext(payments, "Payment Provider", "Processes card payments (Stripe).")
+  System_Ext(email, "Email Service", "Sends transactional email (SendGrid).")
+
   System_Boundary(store, "Online Store") {
     Container(spa, "Storefront", "TypeScript, React", "Product catalogue, basket and checkout UI in the browser.")
     Container(api, "Orders API", "Kotlin, Spring Boot", "Provides catalogue, basket and order functionality via JSON/HTTPS.")
@@ -123,16 +127,15 @@ C4Container
     ContainerQueue(queue, "Order Events", "RabbitMQ", "Carries OrderPaid events.")
   }
 
-  System_Ext(payments, "Payment Provider", "Processes card payments (Stripe).")
-  System_Ext(email, "Email Service", "Sends transactional email (SendGrid).")
-
   Rel(customer, spa, "Browses and places orders using", "HTTPS")
   Rel(spa, api, "Makes API calls to", "JSON/HTTPS")
-  Rel(api, db, "Reads from and writes to", "JDBC")
   Rel(api, payments, "Charges cards using", "HTTPS/REST")
+  Rel(api, db, "Reads from and writes to", "JDBC")
   Rel(api, queue, "Publishes OrderPaid events to", "AMQP")
   Rel(worker, queue, "Consumes OrderPaid events from", "AMQP")
   Rel(worker, email, "Sends order confirmations using", "HTTPS/REST")
+
+  UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
 ````
 
