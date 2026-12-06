@@ -182,13 +182,20 @@ styles {
         shape MobileDevicePortrait
     }
     relationship "Relationship" {
-        dashed false
+        style solid
     }
     relationship "Async" {
-        dashed true
+        style dashed
     }
 }
 ```
+
+Structurizr draws **every relationship dashed by default**. Set
+`relationship "Relationship" { style solid }` as above so that only
+relationships you tag (for example `"Async"`) are dashed and line style
+carries meaning. Relationship `style` accepts `solid`, `dashed` or `dotted`.
+Use `style` rather than the legacy `dashed true|false`: the C4-PlantUML
+exporter ignores `dashed false`.
 
 Style declarations are applied in order — put `"External"` **after**
 `"Software System"`/`"Container"` so it wins. Other shapes: `Box`,
@@ -245,21 +252,44 @@ Other useful directives: `!include <file|url>` (split the model across files),
 
 ## 8. Rendering and export
 
-Tooling evolves — check https://docs.structurizr.com for current names/options.
+Structurizr now ships as **one consolidated tool**, the `structurizr/structurizr`
+Docker image or prebuilt binaries. The older `structurizr/cli` and
+`structurizr/lite` images are deprecated; the `structurizr/cli` image now only
+prints a migration notice. Check https://docs.structurizr.com/commands for
+current options. The commands below were tested with v2026.10.26.
 
-- **Structurizr Lite / local server (Docker):** serve the folder containing `workspace.dsl`:
+- **Validate:** exits non-zero and reports the line of the first error.
   ```
-  docker run -it --rm -p 8080:8080 -v "$PWD/docs/architecture:/usr/local/structurizr" structurizr/lite
+  docker run --rm -v "$PWD/docs/architecture:/w" structurizr/structurizr validate -w /w/workspace.dsl
   ```
-  then open http://localhost:8080. Positions you drag are saved to `workspace.json` next to the DSL — commit it.
-- **Structurizr CLI:** validate/export without a server:
+- **Export:** writes one file per view. Formats: `plantuml/c4plantuml`,
+  `plantuml/structurizr`, `plantuml`, `mermaid`, `websequencediagrams`, `json`,
+  `static`.
   ```
-  structurizr-cli validate -workspace workspace.dsl
-  structurizr-cli export -workspace workspace.dsl -format plantuml/c4plantuml
-  structurizr-cli export -workspace workspace.dsl -format mermaid
+  docker run --rm -v "$PWD/docs/architecture:/w" structurizr/structurizr export -w /w/workspace.dsl -f plantuml/c4plantuml -o /w/export
+  docker run --rm -v "$PWD/docs/architecture:/w" structurizr/structurizr export -w /w/workspace.dsl -f mermaid -o /w/export
   ```
-  Exports produce one file per view — handy for embedding in Markdown.
-- **VS Code:** Structurizr DSL syntax-highlighting extensions exist; preview still needs Lite/CLI.
+  Files written from the container may belong to root. Copy them elsewhere
+  before rendering them with another container.
+- **Local interactive editor/viewer** (replaces Structurizr Lite): serves the
+  folder containing `workspace.dsl`.
+  ```
+  docker run -it --rm -p 8080:8080 -v "$PWD/docs/architecture:/usr/local/structurizr" structurizr/structurizr local
+  ```
+  Then open http://localhost:8080. Layout changes are saved to `workspace.json`
+  next to the DSL; commit that file.
+- **Keep custom styles in C4-PlantUML exports:** by default the
+  `plantuml/c4plantuml` exporter ignores custom tag styles, so `External`
+  systems come out blue. Add this inside `views`:
+  ```
+  properties {
+      "c4plantuml.tags" "true"
+  }
+  ```
+  The export then emits `AddElementTag`/`AddRelTag` for your styles. The
+  legend gets longer, because every tag combination is listed.
+- **VS Code:** extensions exist for Structurizr DSL syntax highlighting.
+  Previews still need the tool above.
 
 ## 9. Gotchas
 
