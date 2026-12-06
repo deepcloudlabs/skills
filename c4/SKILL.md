@@ -139,7 +139,7 @@ titles/legends. Fix all `ERROR`s; fix `WARN`s unless there is a stated reason.
 Use `--strict` to fail on warnings, `--json` for machine-readable output.
 
 Then walk through `references/review-checklist.md`. If a renderer is available
-(Structurizr CLI/Lite, `plantuml`, `mmdc`), render once to confirm the source
+(`structurizr/structurizr validate`, `plantuml`, `mmdc`), render once to confirm the source
 parses — say so if you could not render.
 
 ### 7. Deliver
