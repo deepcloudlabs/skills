@@ -93,6 +93,11 @@ workspace "Online Store" "C4 model of the Online Store." {
     }
 
     views {
+        properties {
+            # Carry custom tag styles (External, Async, ...) into C4-PlantUML exports.
+            "c4plantuml.tags" "true"
+        }
+
         systemContext store "SystemContext" "System context diagram for the Online Store." {
             include *
             autoLayout lr
@@ -162,8 +167,11 @@ workspace "Online Store" "C4 model of the Online Store." {
                 background #ffffff
                 color #000000
             }
+            relationship "Relationship" {
+                style solid
+            }
             relationship "Async" {
-                dashed true
+                style dashed
             }
         }
     }
